@@ -1,38 +1,75 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# TimeWhere
 
-## Getting Started
+A calmer, atmospheric way to understand one moment in many places.
 
-First, run the development server:
+TimeWhere is a Next.js App Router experience for checking world time, building
+a personal clock board, and comparing possible meeting times without juggling
+tabs or doing timezone math.
+
+## What it does
+
+- Detects the user's local IANA timezone
+- Searches browser-supported IANA timezones plus friendly city aliases
+- Keeps up to six places on a personal world-clock board
+- Slides the shared moment up to twelve hours backward or forward
+- Switches between 12-hour and 24-hour time
+- Persists the selected place, clock format, and board in local storage
+- Shares a direct link to any valid timezone
+- Changes its atmosphere between day, dusk, and night
+- Offers an installable web-app manifest and home-screen identity
+- Stores clearly labeled prototype feedback locally on the device
+
+## No time or image API required
+
+Time calculations use the browser's `Intl.DateTimeFormat` implementation and
+its supported IANA timezone rules. The animated sky is rendered entirely with
+CSS and local fonts. This keeps the core experience independent of third-party
+runtime services.
+
+## Stack
+
+- Next.js 16 App Router
+- React 19
+- TypeScript 7
+- Browser Intl APIs
+- Plain CSS with responsive and reduced-motion states
+
+## Development
+
+Use Node.js 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open `http://localhost:3000`.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Additional commands:
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+```bash
+npm run build
+npm run start
+npm run typecheck
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Data and privacy
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+The app has no backend and sends no clock data to a server. Preferences and
+prototype field notes use browser local storage under `timewhere:*` keys.
+Sharing creates a URL containing only the selected IANA timezone.
 
-## Learn More
+The field-note quotes in the interface are intentionally marked as simulated
+prototype feedback rather than real customer testimonials.
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```text
+src/
+  app/          App Router entry points and installable metadata
+  components/   Interactive experience and local feedback form
+  data/         Curated places and friendly aliases
+  lib/          Framework-agnostic timezone formatting
+  styles/       Responsive visual system and adaptive atmosphere
+public/fonts/   Self-hosted typefaces
+```
