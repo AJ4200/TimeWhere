@@ -24,6 +24,7 @@ type IconName =
   | "minus"
   | "plus"
   | "search"
+  | "share"
   | "spark";
 
 function Icon({ name }: { name: IconName }) {
@@ -43,6 +44,12 @@ function Icon({ name }: { name: IconName }) {
       <>
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="m16 16 4 4" />
+      </>
+    ),
+    share: (
+      <>
+        <path d="M12 4v11M8 8l4-4 4 4" />
+        <path d="M5 13v6h14v-6" />
       </>
     ),
     spark: <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />,
@@ -90,6 +97,15 @@ function ClockDigits({
   );
 }
 
+function isValidTimeZone(timeZone: string) {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default function TimeWhereApp() {
   const [now, setNow] = useState<Date | null>(null);
   const [selectedZone, setSelectedZone] = useState(
@@ -104,6 +120,9 @@ export default function TimeWhereApp() {
   const [allPlaces, setAllPlaces] = useState<Place[]>(featuredPlaces);
   const [searchOpen, setSearchOpen] = useState(false);
   const [shiftHours, setShiftHours] = useState(0);
+  const [hour12, setHour12] = useState(false);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const [notice, setNotice] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -111,7 +130,51 @@ export default function TimeWhereApp() {
     update();
     const interval = window.setInterval(update, 1000);
     const detectedZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (detectedZone) setSelectedZone(detectedZone);
+    const requestedZone = new URLSearchParams(window.location.search).get(
+      "zone",
+    );
+    let restoredZone = false;
+    try {
+      const saved = window.localStorage.getItem("timewhere:preferences");
+      if (saved) {
+        const preferences = JSON.parse(saved) as {
+          selectedZone?: string;
+          clockZones?: string[];
+          hour12?: boolean;
+        };
+        if (
+          preferences.selectedZone &&
+          isValidTimeZone(preferences.selectedZone)
+        ) {
+          setSelectedZone(preferences.selectedZone);
+          restoredZone = true;
+        }
+        if (
+          Array.isArray(preferences.clockZones) &&
+          preferences.clockZones.every(
+            (zone) =>
+              typeof zone === "string" &&
+              zone.length > 0 &&
+              isValidTimeZone(zone),
+          )
+        ) {
+          setClockZones(preferences.clockZones.slice(0, 6));
+        }
+        if (typeof preferences.hour12 === "boolean") {
+          setHour12(preferences.hour12);
+        }
+      }
+    } catch (error) {
+      console.warn("TimeWhere could not restore saved preferences.", error);
+    }
+
+    if (requestedZone && isValidTimeZone(requestedZone)) {
+      setSelectedZone(requestedZone);
+    } else if (requestedZone) {
+      console.warn("TimeWhere ignored an invalid shared timezone.", requestedZone);
+    } else if (!restoredZone && detectedZone) {
+      setSelectedZone(detectedZone);
+    }
 
     const featuredByZone = new Map(
       featuredPlaces.map((place) => [place.timeZone, place]),
@@ -130,6 +193,22 @@ export default function TimeWhereApp() {
     );
 
     return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesReady) return;
+    try {
+      window.localStorage.setItem(
+        "timewhere:preferences",
+        JSON.stringify({ selectedZone, clockZones, hour12 }),
+      );
+    } catch (error) {
+      console.warn("TimeWhere could not save preferences.", error);
+    }
+  }, [clockZones, hour12, preferencesReady, selectedZone]);
+
+  useEffect(() => {
+    setPreferencesReady(true);
   }, []);
 
   useEffect(() => {
@@ -156,7 +235,7 @@ export default function TimeWhereApp() {
   );
   const selectedPlace = getPlace(selectedZone);
   const selectedTime = viewDate
-    ? formatZonedTime(viewDate, selectedZone)
+    ? formatZonedTime(viewDate, selectedZone, hour12)
     : null;
 
   const searchResults = useMemo(() => {
@@ -201,6 +280,32 @@ export default function TimeWhereApp() {
       ? "Happening now"
       : `${shiftHours > 0 ? "+" : ""}${shiftHours}h from now`;
 
+  const shareMoment = async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("zone", selectedZone);
+    const shareData = {
+      title: `TimeWhere · ${selectedPlace.city}`,
+      text: `What time is it in ${selectedPlace.city}?`,
+      url: url.toString(),
+    };
+
+    try {
+      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+        await navigator.share(shareData);
+        setNotice("Shared this place in time.");
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url.toString());
+        setNotice("Share link copied.");
+      } else {
+        throw new Error("Clipboard access is unavailable.");
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      console.error("TimeWhere could not share this moment.", error);
+      setNotice("Sharing is unavailable in this browser.");
+    }
+  };
+
   return (
     <main className="timewhere-shell">
       <header className="site-header">
@@ -212,9 +317,27 @@ export default function TimeWhereApp() {
           <a href="#world">World clocks</a>
           <a href="#bridge">Time bridge</a>
         </nav>
-        <div className="live-status">
-          <span />
-          Live
+        <div className="header-actions">
+          <button
+            className="format-toggle"
+            type="button"
+            aria-pressed={hour12}
+            onClick={() => setHour12((current) => !current)}
+          >
+            {hour12 ? "12H" : "24H"}
+          </button>
+          <button
+            className="share-button"
+            type="button"
+            onClick={shareMoment}
+            aria-label="Share this timezone"
+          >
+            <Icon name="share" />
+          </button>
+          <div className="live-status">
+            <span />
+            Live
+          </div>
         </div>
       </header>
 
@@ -311,7 +434,7 @@ export default function TimeWhereApp() {
           {clockZones.map((timeZone) => {
             const place = getPlace(timeZone);
             const time = viewDate
-              ? formatZonedTime(viewDate, timeZone)
+              ? formatZonedTime(viewDate, timeZone, hour12)
               : null;
             const active = timeZone === selectedZone;
 
@@ -402,7 +525,7 @@ export default function TimeWhereApp() {
               .map((timeZone) => {
                 const place = getPlace(timeZone);
                 const time = viewDate
-                  ? formatZonedTime(viewDate, timeZone)
+                  ? formatZonedTime(viewDate, timeZone, hour12)
                   : null;
                 return (
                   <div key={timeZone}>
@@ -487,6 +610,17 @@ export default function TimeWhereApp() {
             </div>
           </div>
         </div>
+      )}
+      {notice && (
+        <button
+          className="toast"
+          type="button"
+          onClick={() => setNotice("")}
+          role="status"
+        >
+          <Icon name="check" />
+          {notice}
+        </button>
       )}
     </main>
   );

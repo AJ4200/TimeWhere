@@ -63,6 +63,45 @@
   text-transform: uppercase;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.format-toggle,
+.share-button {
+  display: grid;
+  min-width: 2rem;
+  min-height: 2rem;
+  place-items: center;
+  border: 1px solid rgba(16, 32, 39, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  font: inherit;
+  font-size: 0.62rem;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.format-toggle {
+  width: 2.7rem;
+}
+
+.share-button .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.format-toggle:hover,
+.share-button:hover {
+  border-color: rgba(16, 32, 39, 0.36);
+  background: rgba(255, 255, 255, 0.3);
+}
+
 .live-status span {
   width: 0.45rem;
   height: 0.45rem;
@@ -558,6 +597,32 @@
   box-shadow: 0 2rem 7rem rgba(12, 26, 31, 0.4);
 }
 
+.toast {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: #102027;
+  color: #f7ead8;
+  box-shadow: 0 1rem 3rem rgba(12, 26, 31, 0.28);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+  animation: toast-in 220ms ease both;
+}
+
+.toast .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: #8fd2b2;
+}
+
 .search-input-wrap {
   display: flex;
   align-items: center;
@@ -656,6 +721,13 @@
   }
 }
 
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
@@ -689,6 +761,10 @@
   }
 
   .site-header nav {
+    display: none;
+  }
+
+  .live-status {
     display: none;
   }
 
