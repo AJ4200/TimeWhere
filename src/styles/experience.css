@@ -442,6 +442,14 @@
   font-size: clamp(2.4rem, 4vw, 4.4rem);
 }
 
+.compact-period {
+  margin-left: 0.65em;
+  font-family: "Arvo", Georgia, serif;
+  font-size: 0.22em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .world-clock-footer {
   display: flex;
   align-items: center;

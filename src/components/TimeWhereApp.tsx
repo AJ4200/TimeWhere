@@ -95,6 +95,9 @@ function ClockDigits({
       <span>{hours}</span>
       <span className="clock-colon">:</span>
       <span>{minutes}</span>
+      {compact && period && (
+        <span className="compact-period">{period}</span>
+      )}
       {!compact && (
         <>
           <span className="clock-seconds">:{seconds}</span>
@@ -132,6 +135,7 @@ export default function TimeWhereApp() {
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [notice, setNotice] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchDialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const update = () => setNow(new Date());
@@ -233,6 +237,48 @@ export default function TimeWhereApp() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 4200);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => searchRef.current?.focus());
+
+    const keepFocusInDialog = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !searchDialogRef.current) return;
+      const focusable = Array.from(
+        searchDialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", keepFocusInDialog);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", keepFocusInDialog);
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    };
+  }, [searchOpen]);
 
   const viewDate = useMemo(
     () =>
@@ -477,7 +523,11 @@ export default function TimeWhereApp() {
         context.font = "400 19px Stoke, Georgia, serif";
         context.fillText(place.city, x + 20, 483);
         context.font = "400 38px Stoke, Georgia, serif";
-        context.fillText(time.shortTime, x + 20, 535);
+        context.fillText(
+          `${time.shortTime}${time.period ? ` ${time.period}` : ""}`,
+          x + 20,
+          535,
+        );
         context.globalAlpha = 0.62;
         context.font = "400 14px Arvo, serif";
         context.fillText(time.offset, x + 20, 560);
@@ -507,8 +557,10 @@ export default function TimeWhereApp() {
       anchor.download = `timewhere-${selectedPlace.city
         .toLocaleLowerCase()
         .replaceAll(/[^a-z0-9]+/g, "-")}.png`;
+      document.body.appendChild(anchor);
       anchor.click();
-      URL.revokeObjectURL(downloadUrl);
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
       setNotice("Moment card saved as an image.");
     } catch (error) {
       console.error("TimeWhere could not create a moment card.", error);
@@ -780,10 +832,13 @@ export default function TimeWhereApp() {
                         className={`${tone}${slot.shift === shiftHours ? " selected" : ""}${slot.shift === bestSlot?.shift ? " best" : ""}`}
                         key={`${timeZone}-${slot.shift}`}
                         onClick={() => setShiftHours(slot.shift)}
-                        aria-label={`${place.city}, ${zoned.weekday} ${zoned.shortTime}, ${tone} hours, shift ${slot.shift} hours`}
-                        title={`${place.city} · ${zoned.shortTime} · ${zoned.weekday}`}
+                        aria-label={`${place.city}, ${zoned.weekday} ${zoned.shortTime}${zoned.period ? ` ${zoned.period}` : ""}, ${tone} hours, shift ${slot.shift} hours`}
+                        title={`${place.city} · ${zoned.shortTime}${zoned.period ? ` ${zoned.period}` : ""} · ${zoned.weekday}`}
                       >
-                        <span>{zoned.shortTime}</span>
+                        <span>
+                          {zoned.shortTime}
+                          {zoned.period ? ` ${zoned.period}` : ""}
+                        </span>
                       </button>
                     );
                   })}
@@ -837,7 +892,11 @@ export default function TimeWhereApp() {
                 return (
                   <div key={timeZone}>
                     <span>{place.city}</span>
-                    <strong>{time?.shortTime ?? "--:--"}</strong>
+                    <strong>
+                      {time
+                        ? `${time.shortTime}${time.period ? ` ${time.period}` : ""}`
+                        : "--:--"}
+                    </strong>
                     <span>{time?.weekday.slice(0, 3)}</span>
                   </div>
                 );
@@ -868,6 +927,7 @@ export default function TimeWhereApp() {
           }}
         >
           <div
+            ref={searchDialogRef}
             className="search-dialog"
             role="dialog"
             aria-modal="true"
