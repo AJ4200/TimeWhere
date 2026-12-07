@@ -4,15 +4,28 @@
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 4.5vw 6rem;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 6.75rem;
   border-bottom: 1px solid rgba(16, 32, 39, 0.18);
+  background: rgba(220, 206, 188, 0.68);
+  backdrop-filter: blur(20px) saturate(1.25);
+}
+
+.hero,
+.world-section,
+.radar-section,
+.bridge-section,
+.feedback-section {
+  scroll-margin-top: 7.25rem;
 }
 
 .wordmark {
@@ -997,19 +1010,226 @@
 }
 
 .site-footer > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
   margin: 0;
   letter-spacing: 0.03em;
   text-align: center;
 }
 
-.site-footer > a:last-child {
+.github-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   color: inherit;
-  text-align: right;
+  font-weight: 700;
   text-decoration: none;
 }
 
-.site-footer > a:last-child:hover {
+.github-credit:hover {
   color: #102027;
+}
+
+.footer-github-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.love-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--love-color, #d95c3a);
+  filter: drop-shadow(0 0 0.5rem color-mix(in srgb, var(--love-color, #d95c3a) 45%, transparent));
+  animation: heartbeat 2.6s ease-in-out infinite;
+}
+
+.footer-policies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem 1rem;
+}
+
+.footer-policies button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer-policies button:hover {
+  color: #102027;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.cookie-notice {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 18;
+  display: flex;
+  width: min(calc(100vw - 3rem), 31rem);
+  gap: 1.5rem;
+  padding: 1.15rem;
+  border: 1px solid rgba(243, 234, 220, 0.18);
+  border-radius: 0.45rem;
+  background: rgba(16, 32, 39, 0.96);
+  color: #f3eadc;
+  box-shadow: 0 1.5rem 4rem rgba(12, 26, 31, 0.36);
+  backdrop-filter: blur(18px);
+  animation: toast-in 240ms ease both;
+}
+
+.cookie-notice > div:first-child {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cookie-notice span {
+  color: #ee9a76;
+  font-size: 0.55rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.cookie-notice strong {
+  font-family: "Stoke", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.cookie-notice p {
+  margin: 0;
+  color: rgba(243, 234, 220, 0.58);
+  font-size: 0.62rem;
+  line-height: 1.55;
+}
+
+.cookie-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: center;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.cookie-actions button {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(243, 234, 220, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+
+.cookie-actions button:last-child {
+  border-color: #ed8b68;
+  background: #ed8b68;
+  color: #102027;
+}
+
+.policy-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(7, 21, 29, 0.58);
+  backdrop-filter: blur(18px);
+  animation: fade-in 180ms ease both;
+}
+
+.policy-dialog {
+  position: relative;
+  width: min(100%, 43rem);
+  max-height: min(80vh, 45rem);
+  overflow-y: auto;
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0.45rem;
+  outline: 0;
+  background: #e9dfcf;
+  color: #102027;
+  box-shadow: 0 2rem 7rem rgba(7, 21, 29, 0.48);
+}
+
+.policy-dialog h2 {
+  margin: 0;
+  font-family: "Stoke", Georgia, serif;
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+
+.policy-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid rgba(16, 32, 39, 0.18);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.policy-sections {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2.5rem;
+}
+
+.policy-sections section {
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(16, 32, 39, 0.16);
+}
+
+.policy-sections h3 {
+  margin: 0 0 0.55rem;
+  font-family: "Stoke", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.policy-sections p {
+  margin: 0;
+  color: rgba(16, 32, 39, 0.65);
+  font-size: 0.72rem;
+  line-height: 1.75;
+}
+
+.policy-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(16, 32, 39, 0.16);
+  color: rgba(16, 32, 39, 0.5);
+  font-size: 0.58rem;
+}
+
+.policy-footer button {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: #102027;
+  color: #f3eadc;
+  font: inherit;
+  cursor: pointer;
 }
 
 .search-backdrop {
@@ -1164,6 +1384,20 @@
   }
 }
 
+@keyframes heartbeat {
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  62% {
+    transform: scale(1.2);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+}
+
 html[data-phase="night"] .timewhere-shell,
 html[data-phase="night"] .wordmark,
 html[data-phase="night"] .clock-digits,
@@ -1185,6 +1419,10 @@ html[data-phase="night"] .bridge-times > div {
   border-color: rgba(243, 234, 220, 0.2);
 }
 
+html[data-phase="night"] .site-header {
+  background: rgba(7, 21, 29, 0.76);
+}
+
 html[data-phase="night"] .site-header nav a,
 html[data-phase="night"] .hero-location span:last-child,
 html[data-phase="night"] .hero-date,
@@ -1203,8 +1441,22 @@ html[data-phase="night"] .radar-axis,
 html[data-phase="night"] .radar-place span,
 html[data-phase="night"] .field-note-grid figcaption span,
 html[data-phase="night"] .site-footer,
-html[data-phase="night"] .site-footer > a:last-child {
+html[data-phase="night"] .site-footer > a:last-child,
+html[data-phase="night"] .github-credit {
   color: rgba(243, 234, 220, 0.62);
+}
+
+html[data-phase="dusk"] {
+  --love-color: #f2a579;
+}
+
+html[data-phase="night"] {
+  --love-color: #f4b7c5;
+}
+
+html[data-phase="night"] .footer-policies button:hover,
+html[data-phase="night"] .github-credit:hover {
+  color: #f3eadc;
 }
 
 html[data-phase="night"] .search-trigger,
@@ -1299,6 +1551,14 @@ html[data-phase="night"] .radar-best button {
 
   .site-header {
     min-height: 5rem;
+  }
+
+  .hero,
+  .world-section,
+  .radar-section,
+  .bridge-section,
+  .feedback-section {
+    scroll-margin-top: 5.5rem;
   }
 
   .site-header nav {
@@ -1397,6 +1657,24 @@ html[data-phase="night"] .radar-best button {
 
   .site-footer > a:last-child {
     text-align: center;
+  }
+
+  .footer-policies {
+    justify-content: center;
+  }
+
+  .cookie-notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cookie-actions {
+    width: 100%;
+    flex-direction: row;
+  }
+
+  .cookie-actions button {
+    flex: 1;
   }
 }
 

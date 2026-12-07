@@ -26,7 +26,7 @@
 html {
   scroll-behavior: smooth;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 html[data-phase="dusk"] {
@@ -47,7 +47,7 @@ body {
   width: 100%;
   min-height: 100vh;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   background:
     radial-gradient(circle at 18% 20%, rgba(236, 166, 93, 0.72), transparent 22rem),
     radial-gradient(circle at 80% 12%, rgba(97, 145, 173, 0.56), transparent 26rem),

@@ -14,6 +14,7 @@ tabs or doing timezone math.
 - Scores a 24-hour overlap radar to find the strongest shared working window
 - Slides the shared moment up to twelve hours backward or forward
 - Exports the current moment as a branded 1200×675 PNG
+- Includes accessible EULA, privacy, cookie-storage, and accessibility policies
 - Switches between 12-hour and 24-hour time
 - Persists the selected place, clock format, and board in local storage
 - Shares a direct link to any valid timezone

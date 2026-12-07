@@ -16,6 +16,7 @@ import {
 } from "@/data/places";
 import { formatZonedTime, getSupportedTimeZones } from "@/lib/time";
 import FeedbackPanel from "@/components/FeedbackPanel";
+import SiteFooter from "@/components/SiteFooter";
 
 type IconName =
   | "arrow"
@@ -907,16 +908,7 @@ export default function TimeWhereApp() {
 
       <FeedbackPanel />
 
-      <footer className="site-footer">
-        <a className="wordmark" href="#top">
-          Time<span>Where</span>
-          <i />
-        </a>
-        <p>Time, beautifully understood. No accounts. No time API.</p>
-        <a href="https://github.com/AJ4200/TimeWhere">
-          Built in public <span aria-hidden="true">↗</span>
-        </a>
-      </footer>
+      <SiteFooter />
 
       {searchOpen && (
         <div
