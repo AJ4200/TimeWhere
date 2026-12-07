@@ -10,6 +10,12 @@
   font-display: swap;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   --sky-one: #f5d5b7;
   --sky-two: #8fb3bb;
@@ -19,6 +25,8 @@
 
 html {
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 html[data-phase="dusk"] {
@@ -36,7 +44,10 @@ html[data-phase="night"] {
 }
 
 body {
+  width: 100%;
   min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at 18% 20%, rgba(236, 166, 93, 0.72), transparent 22rem),
     radial-gradient(circle at 80% 12%, rgba(97, 145, 173, 0.56), transparent 26rem),
@@ -45,6 +56,18 @@ body {
   color: #102027;
   font-family: "Arvo", Georgia, serif;
   transition: background 900ms ease;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 body::before {
