@@ -15,6 +15,7 @@ import {
   type Place,
 } from "@/data/places";
 import { formatZonedTime, getSupportedTimeZones } from "@/lib/time";
+import FeedbackPanel from "@/components/FeedbackPanel";
 
 type IconName =
   | "arrow"
@@ -316,6 +317,7 @@ export default function TimeWhereApp() {
         <nav aria-label="Primary navigation">
           <a href="#world">World clocks</a>
           <a href="#bridge">Time bridge</a>
+          <a href="#field-notes">Field notes</a>
         </nav>
         <div className="header-actions">
           <button
@@ -538,6 +540,8 @@ export default function TimeWhereApp() {
           </div>
         </div>
       </section>
+
+      <FeedbackPanel />
 
       {searchOpen && (
         <div
