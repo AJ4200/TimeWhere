@@ -14,12 +14,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: calc(100% + 9vw);
+  width: 100vw;
   min-height: 6.75rem;
-  margin-right: -4.5vw;
-  margin-left: -4.5vw;
-  padding-right: 4.5vw;
-  padding-left: 4.5vw;
+  margin-right: calc(50% - 50vw);
+  margin-left: calc(50% - 50vw);
+  padding-right: max(4.5vw, calc((100vw - 1440px) / 2 + 4.5vw));
+  padding-left: max(4.5vw, calc((100vw - 1440px) / 2 + 4.5vw));
   border-bottom: 1px solid rgba(16, 32, 39, 0.18);
   background: rgba(220, 206, 188, 0.68);
   backdrop-filter: blur(20px) saturate(1.25);
@@ -1555,10 +1555,7 @@ html[data-phase="night"] .radar-best button {
   }
 
   .site-header {
-    width: calc(100% + 2.5rem);
     min-height: 5rem;
-    margin-right: -1.25rem;
-    margin-left: -1.25rem;
     padding-right: 1.25rem;
     padding-left: 1.25rem;
   }
