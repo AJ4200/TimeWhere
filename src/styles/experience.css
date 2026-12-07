@@ -765,6 +765,34 @@
   cursor: pointer;
 }
 
+.site-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 6rem;
+  padding: 2.25rem 0 0;
+  border-top: 1px solid rgba(16, 32, 39, 0.18);
+  color: rgba(16, 32, 39, 0.56);
+  font-size: 0.62rem;
+}
+
+.site-footer > p {
+  margin: 0;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.site-footer > a:last-child {
+  color: inherit;
+  text-align: right;
+  text-decoration: none;
+}
+
+.site-footer > a:last-child:hover {
+  color: #102027;
+}
+
 .search-backdrop {
   position: fixed;
   inset: 0;
@@ -917,6 +945,83 @@
   }
 }
 
+html[data-phase="night"] .timewhere-shell,
+html[data-phase="night"] .wordmark,
+html[data-phase="night"] .clock-digits,
+html[data-phase="night"] .clock-loading,
+html[data-phase="night"] .site-footer > a:last-child:hover {
+  color: #f3eadc;
+}
+
+html[data-phase="night"] .site-header,
+html[data-phase="night"] .world-section,
+html[data-phase="night"] .bridge-section,
+html[data-phase="night"] .feedback-section,
+html[data-phase="night"] .site-footer,
+html[data-phase="night"] .clock-grid,
+html[data-phase="night"] .world-clock,
+html[data-phase="night"] .bridge-times,
+html[data-phase="night"] .bridge-times > div {
+  border-color: rgba(243, 234, 220, 0.2);
+}
+
+html[data-phase="night"] .site-header nav a,
+html[data-phase="night"] .hero-location span:last-child,
+html[data-phase="night"] .hero-date,
+html[data-phase="night"] .horizon,
+html[data-phase="night"] .day-visual > p,
+html[data-phase="night"] .world-clock-country,
+html[data-phase="night"] .world-clock-footer,
+html[data-phase="night"] .bridge-copy p:last-child,
+html[data-phase="night"] .bridge-range,
+html[data-phase="night"] .bridge-times span,
+html[data-phase="night"] .feedback-heading > p,
+html[data-phase="night"] .field-note-grid figcaption span,
+html[data-phase="night"] .site-footer,
+html[data-phase="night"] .site-footer > a:last-child {
+  color: rgba(243, 234, 220, 0.62);
+}
+
+html[data-phase="night"] .search-trigger,
+html[data-phase="night"] .add-clock-button,
+html[data-phase="night"] .format-toggle,
+html[data-phase="night"] .share-button,
+html[data-phase="night"] .world-clock {
+  border-color: rgba(243, 234, 220, 0.26);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f3eadc;
+}
+
+html[data-phase="night"] .day-orbit-track,
+html[data-phase="night"] .day-orbit::before {
+  border-color: rgba(243, 234, 220, 0.22);
+}
+
+html[data-phase="night"] .day-orbit::after {
+  background: rgba(243, 234, 220, 0.22);
+}
+
+html[data-phase="night"] .day-sun span {
+  background: #e9e1cc;
+  box-shadow:
+    0 0 2.5rem #d3e0ec,
+    0 0 5rem rgba(211, 224, 236, 0.42);
+}
+
+html[data-phase="night"] .clock-colon,
+html[data-phase="night"] .section-kicker,
+html[data-phase="night"] .eyebrow {
+  color: #ee9a76;
+}
+
+html[data-phase="night"] .clock-seconds {
+  color: rgba(243, 234, 220, 0.36);
+}
+
+html[data-phase="night"] .quiet-tag {
+  background: rgba(255, 255, 255, 0.08);
+}
+
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1035,6 +1140,15 @@
 
   .day-visual > p {
     bottom: 2rem;
+  }
+
+  .site-footer {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .site-footer > a:last-child {
+    text-align: center;
   }
 }
 

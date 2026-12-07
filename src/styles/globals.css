@@ -15,17 +15,28 @@
 }
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --sky-one: #f5d5b7;
+  --sky-two: #8fb3bb;
+  --sky-three: #24333b;
+  --star-opacity: 0.24;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+html {
+  scroll-behavior: smooth;
+}
+
+html[data-phase="dusk"] {
+  --sky-one: #df9d7f;
+  --sky-two: #8d8fac;
+  --sky-three: #3a435b;
+  --star-opacity: 0.42;
+}
+
+html[data-phase="night"] {
+  --sky-one: #273e50;
+  --sky-two: #152b38;
+  --sky-three: #07151d;
+  --star-opacity: 0.78;
 }
 
 body {
@@ -33,10 +44,11 @@ body {
   background:
     radial-gradient(circle at 18% 20%, rgba(236, 166, 93, 0.72), transparent 22rem),
     radial-gradient(circle at 80% 12%, rgba(97, 145, 173, 0.56), transparent 26rem),
-    linear-gradient(145deg, #f5d5b7 0%, #8fb3bb 38%, #24333b 100%);
+    linear-gradient(145deg, var(--sky-one) 0%, var(--sky-two) 38%, var(--sky-three) 100%);
   background-attachment: fixed;
   color: #102027;
   font-family: "Arvo", Georgia, serif;
+  transition: background 900ms ease;
 }
 
 body::before {
@@ -44,13 +56,22 @@ body::before {
   inset: 0;
   z-index: -1;
   content: "";
-  opacity: 0.24;
+  opacity: var(--star-opacity);
   background-image:
     radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.5px),
     radial-gradient(circle at 72% 42%, #fff 0 1px, transparent 1.5px),
     radial-gradient(circle at 44% 80%, #fff 0 1px, transparent 1.5px);
   background-size: 8rem 8rem, 11rem 11rem, 13rem 13rem;
   animation: drift 35s linear infinite alternate;
+}
+
+::selection {
+  background: rgba(217, 92, 58, 0.38);
+}
+
+:focus-visible {
+  outline: 2px solid #d95c3a;
+  outline-offset: 4px;
 }
 
 body::-webkit-scrollbar {

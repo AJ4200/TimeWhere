@@ -238,6 +238,20 @@ export default function TimeWhereApp() {
   const selectedTime = viewDate
     ? formatZonedTime(viewDate, selectedZone, hour12)
     : null;
+  const dayPhase = selectedTime
+    ? selectedTime.hour < 5 || selectedTime.hour >= 21
+      ? "night"
+      : selectedTime.hour < 8 || selectedTime.hour >= 18
+        ? "dusk"
+        : "day"
+    : "day";
+
+  useEffect(() => {
+    document.documentElement.dataset.phase = dayPhase;
+    return () => {
+      delete document.documentElement.dataset.phase;
+    };
+  }, [dayPhase]);
 
   const searchResults = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -408,7 +422,11 @@ export default function TimeWhereApp() {
           <p>
             {selectedTime?.isWorkingHour
               ? "A good moment to connect"
-              : "Slow hours on this side of the world"}
+              : dayPhase === "night"
+                ? "Night has settled here"
+                : dayPhase === "dusk"
+                  ? "The day is changing shape"
+                  : "Slow hours on this side of the world"}
           </p>
         </div>
       </section>
@@ -542,6 +560,17 @@ export default function TimeWhereApp() {
       </section>
 
       <FeedbackPanel />
+
+      <footer className="site-footer">
+        <a className="wordmark" href="#top">
+          Time<span>Where</span>
+          <i />
+        </a>
+        <p>Time, beautifully understood. No accounts. No time API.</p>
+        <a href="https://github.com/AJ4200/TimeWhere">
+          Built in public <span aria-hidden="true">↗</span>
+        </a>
+      </footer>
 
       {searchOpen && (
         <div
