@@ -17,6 +17,7 @@ import {
 import { formatZonedTime, getSupportedTimeZones } from "@/lib/time";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import SiteFooter from "@/components/SiteFooter";
+import LaunchSplash from "@/components/LaunchSplash";
 
 type IconName =
   | "arrow"
@@ -570,7 +571,9 @@ export default function TimeWhereApp() {
   };
 
   return (
-    <main className="timewhere-shell">
+    <>
+      <LaunchSplash />
+      <main className="timewhere-shell">
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="TimeWhere home">
           Time<span>Where</span>
@@ -994,6 +997,7 @@ export default function TimeWhereApp() {
           {notice}
         </button>
       )}
-    </main>
+      </main>
+    </>
   );
 }

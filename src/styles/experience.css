@@ -1,3 +1,191 @@
+.launch-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 27% 23%, rgba(236, 166, 93, 0.68), transparent 23rem),
+    radial-gradient(circle at 76% 24%, rgba(97, 145, 173, 0.5), transparent 28rem),
+    linear-gradient(145deg, #f5d5b7 0%, #8fb3bb 48%, #24333b 100%);
+  animation: splash-exit 620ms ease 4.58s both;
+}
+
+.splash-grid {
+  position: absolute;
+  inset: -3rem;
+  opacity: 0.23;
+  background-image:
+    linear-gradient(rgba(16, 32, 39, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 32, 39, 0.22) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 70%);
+  animation: splash-grid-in 2s ease-out both;
+}
+
+.splash-orbit {
+  position: absolute;
+  width: min(74vw, 34rem);
+  aspect-ratio: 1;
+  border: 1px solid rgba(16, 32, 39, 0.2);
+  border-radius: 50%;
+  animation: splash-orbit-in 1.5s ease-out both;
+}
+
+.splash-orbit::before {
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed rgba(16, 32, 39, 0.16);
+  border-radius: 50%;
+  content: "";
+}
+
+.splash-orbit span {
+  position: absolute;
+  top: -0.6rem;
+  left: calc(50% - 0.6rem);
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: #ed754c;
+  box-shadow: 0 0 2.5rem rgba(237, 117, 76, 0.9);
+  transform-origin: 0.6rem calc(min(74vw, 34rem) / 2 + 0.6rem);
+  animation: splash-orbit 4.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
+}
+
+.splash-title {
+  position: relative;
+  z-index: 1;
+  width: min(88vw, 42rem);
+  text-align: center;
+}
+
+.splash-title svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.splash-title text {
+  fill: transparent;
+  stroke: #102027;
+  stroke-width: 1.4;
+  stroke-dasharray: 1050;
+  stroke-dashoffset: 1050;
+  font-family: "Stoke", Georgia, serif;
+  font-size: 5.5rem;
+  letter-spacing: -0.07em;
+  animation: splash-title 4.4s cubic-bezier(0.55, 0, 0.2, 1) 0.4s forwards;
+}
+
+.splash-dot {
+  fill: #ed754c;
+  opacity: 0;
+  animation: splash-dot 500ms ease 4.35s forwards;
+}
+
+.splash-title p {
+  margin: -0.8rem 0 0;
+  color: rgba(16, 32, 39, 0.62);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(0.6rem);
+  animation: splash-subtitle 700ms ease 2.8s forwards;
+}
+
+.splash-progress {
+  position: absolute;
+  bottom: 3rem;
+  width: min(64vw, 18rem);
+  height: 1px;
+  overflow: hidden;
+  background: rgba(16, 32, 39, 0.18);
+}
+
+.splash-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #102027;
+  transform: translateX(-100%);
+  animation: splash-progress 4.45s linear 0.25s forwards;
+}
+
+@keyframes splash-title {
+  0% {
+    fill: transparent;
+    stroke-dashoffset: 1050;
+  }
+  68% {
+    fill: transparent;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    fill: #102027;
+    stroke: transparent;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes splash-subtitle {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-dot {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-progress {
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes splash-orbit {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes splash-orbit-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72) rotate(-15deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes splash-grid-in {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+  to {
+    opacity: 0.23;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 .timewhere-shell {
   width: min(100%, 1440px);
   max-width: 100vw;
@@ -1552,6 +1740,18 @@ html[data-phase="night"] .radar-best button {
 @media (max-width: 640px) {
   .timewhere-shell {
     padding: 0 1.25rem 4rem;
+  }
+
+  .splash-title text {
+    font-size: 4.25rem;
+  }
+
+  .splash-orbit {
+    width: min(88vw, 27rem);
+  }
+
+  .splash-orbit span {
+    transform-origin: 0.6rem calc(min(88vw, 27rem) / 2 + 0.6rem);
   }
 
   .site-header {
