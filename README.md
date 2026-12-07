@@ -11,7 +11,9 @@ tabs or doing timezone math.
 - Detects the user's local IANA timezone
 - Searches browser-supported IANA timezones plus friendly city aliases
 - Keeps up to six places on a personal world-clock board
+- Scores a 24-hour overlap radar to find the strongest shared working window
 - Slides the shared moment up to twelve hours backward or forward
+- Exports the current moment as a branded 1200×675 PNG
 - Switches between 12-hour and 24-hour time
 - Persists the selected place, clock format, and board in local storage
 - Shares a direct link to any valid timezone
