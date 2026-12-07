@@ -14,7 +14,13 @@ export const metadata: Metadata = {
     "time comparison",
   ],
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      {
+        url: "/icon.svg",
+        type: "image/svg+xml",
+      },
+    ],
+    apple: "/icon.svg",
   },
   appleWebApp: {
     capable: true,

@@ -10,7 +10,5 @@
   <circle cx="256" cy="256" r="174" fill="none" stroke="#102027" stroke-opacity=".24" stroke-width="4"/>
   <path d="M256 102v308M102 256h308" stroke="#102027" stroke-opacity=".16" stroke-width="3"/>
   <circle cx="256" cy="112" r="34" fill="#ed754c"/>
-  <path d="M184 191h144M184 221h144" stroke="#102027" stroke-width="14" stroke-linecap="square"/>
-  <path d="M208 284h18l-26 38h26l-26 38h18l-40-38 30-38Z" fill="#102027"/>
-  <path d="M258 284v76h58M258 322h45" fill="none" stroke="#102027" stroke-width="18" stroke-linecap="square" stroke-linejoin="round"/>
+  <text x="256" y="315" fill="#102027" font-family="Arial, sans-serif" font-size="154" font-weight="700" letter-spacing="-14" text-anchor="middle">TW</text>
 </svg>
