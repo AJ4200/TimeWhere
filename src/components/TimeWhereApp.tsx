@@ -1,0 +1,493 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import {
+  featuredPlaces,
+  getPlace,
+  placeFromTimeZone,
+  type Place,
+} from "@/data/places";
+import { formatZonedTime, getSupportedTimeZones } from "@/lib/time";
+
+type IconName =
+  | "arrow"
+  | "check"
+  | "close"
+  | "clock"
+  | "minus"
+  | "plus"
+  | "search"
+  | "spark";
+
+function Icon({ name }: { name: IconName }) {
+  const paths: Record<IconName, React.ReactNode> = {
+    arrow: <path d="m7 17 10-10M7 7h10v10" />,
+    check: <path d="m5 12 4 4L19 6" />,
+    close: <path d="m6 6 12 12M18 6 6 18" />,
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+    minus: <path d="M5 12h14" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    search: (
+      <>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 4 4" />
+      </>
+    ),
+    spark: <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />,
+  };
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
+
+function ClockDigits({
+  value,
+  period,
+  compact = false,
+}: {
+  value: string;
+  period: string;
+  compact?: boolean;
+}) {
+  const [hours, minutes, seconds] = value.split(":");
+
+  return (
+    <span className={compact ? "clock-digits compact" : "clock-digits"}>
+      <span>{hours}</span>
+      <span className="clock-colon">:</span>
+      <span>{minutes}</span>
+      {!compact && (
+        <>
+          <span className="clock-seconds">:{seconds}</span>
+          {period && <span className="clock-period">{period}</span>}
+        </>
+      )}
+    </span>
+  );
+}
+
+export default function TimeWhereApp() {
+  const [now, setNow] = useState<Date | null>(null);
+  const [selectedZone, setSelectedZone] = useState(
+    "Africa/Johannesburg",
+  );
+  const [clockZones, setClockZones] = useState<string[]>([
+    "America/New_York",
+    "Europe/London",
+    "Asia/Tokyo",
+  ]);
+  const [query, setQuery] = useState("");
+  const [allPlaces, setAllPlaces] = useState<Place[]>(featuredPlaces);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shiftHours, setShiftHours] = useState(0);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const update = () => setNow(new Date());
+    update();
+    const interval = window.setInterval(update, 1000);
+    const detectedZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detectedZone) setSelectedZone(detectedZone);
+
+    const featuredByZone = new Map(
+      featuredPlaces.map((place) => [place.timeZone, place]),
+    );
+    setAllPlaces(
+      Array.from(
+        new Map(
+          [
+            ...featuredPlaces,
+            ...getSupportedTimeZones().map(
+              (zone) => featuredByZone.get(zone) ?? placeFromTimeZone(zone),
+            ),
+          ].map((place) => [place.timeZone, place]),
+        ).values(),
+      ),
+    );
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }
+
+      if (event.key === "Escape") setSearchOpen(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const viewDate = useMemo(
+    () =>
+      now
+        ? new Date(now.getTime() + shiftHours * 60 * 60 * 1000)
+        : null,
+    [now, shiftHours],
+  );
+  const selectedPlace = getPlace(selectedZone);
+  const selectedTime = viewDate
+    ? formatZonedTime(viewDate, selectedZone)
+    : null;
+
+  const searchResults = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const candidates = normalizedQuery
+      ? allPlaces.filter((place) =>
+          [
+            place.city,
+            place.country,
+            place.timeZone,
+            ...(place.aliases ?? []),
+          ]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(normalizedQuery),
+        )
+      : featuredPlaces;
+
+    return candidates.slice(0, 8);
+  }, [allPlaces, query]);
+
+  const selectPlace = useCallback((place: Place) => {
+    setSelectedZone(place.timeZone);
+    setQuery("");
+    setSearchOpen(false);
+  }, []);
+
+  const addClock = useCallback((place: Place) => {
+    setClockZones((current) =>
+      current.includes(place.timeZone)
+        ? current
+        : [...current, place.timeZone].slice(-6),
+    );
+    setSelectedZone(place.timeZone);
+    setQuery("");
+    setSearchOpen(false);
+  }, []);
+
+  const dialAngle = selectedTime ? selectedTime.hour * 15 : 0;
+  const shiftLabel =
+    shiftHours === 0
+      ? "Happening now"
+      : `${shiftHours > 0 ? "+" : ""}${shiftHours}h from now`;
+
+  return (
+    <main className="timewhere-shell">
+      <header className="site-header">
+        <a className="wordmark" href="#top" aria-label="TimeWhere home">
+          Time<span>Where</span>
+          <i />
+        </a>
+        <nav aria-label="Primary navigation">
+          <a href="#world">World clocks</a>
+          <a href="#bridge">Time bridge</a>
+        </nav>
+        <div className="live-status">
+          <span />
+          Live
+        </div>
+      </header>
+
+      <section className="hero" id="top">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            <Icon name="spark" />
+            Wherever you are, whenever they are
+          </p>
+          <div className="hero-location">
+            <span>{selectedPlace.city}</span>
+            <span>{selectedPlace.country}</span>
+          </div>
+
+          <button
+            className="search-trigger"
+            type="button"
+            onClick={() => {
+              setSearchOpen(true);
+              requestAnimationFrame(() => searchRef.current?.focus());
+            }}
+            aria-haspopup="dialog"
+          >
+            <Icon name="search" />
+            Find a city or timezone
+            <span>⌘ K</span>
+          </button>
+
+          <div className="hero-time" aria-live="polite">
+            {selectedTime ? (
+              <ClockDigits
+                value={selectedTime.time}
+                period={selectedTime.period}
+              />
+            ) : (
+              <span className="clock-loading">--:--</span>
+            )}
+          </div>
+
+          <div className="hero-date">
+            <span>
+              {selectedTime
+                ? `${selectedTime.weekday}, ${selectedTime.date}`
+                : "Finding your place in time"}
+            </span>
+            <span>{selectedTime?.offset}</span>
+            <span>Day {selectedTime?.dayOfYear ?? "---"}</span>
+          </div>
+        </div>
+
+        <div className="day-visual" aria-hidden="true">
+          <div
+            className="day-orbit"
+            style={{ "--orbit-angle": `${dialAngle}deg` } as CSSProperties}
+          >
+            <div className="day-orbit-track" />
+            <div className="day-sun">
+              <span />
+            </div>
+          </div>
+          <div className="horizon">
+            <span>06</span>
+            <span>NOON</span>
+            <span>18</span>
+          </div>
+          <p>
+            {selectedTime?.isWorkingHour
+              ? "A good moment to connect"
+              : "Slow hours on this side of the world"}
+          </p>
+        </div>
+      </section>
+
+      <section className="world-section" id="world">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Your world board</p>
+            <h2>One moment. Many places.</h2>
+          </div>
+          <button
+            className="add-clock-button"
+            type="button"
+            onClick={() => {
+              setSearchOpen(true);
+              requestAnimationFrame(() => searchRef.current?.focus());
+            }}
+          >
+            <Icon name="plus" />
+            Add a place
+          </button>
+        </div>
+
+        <div className="clock-grid">
+          {clockZones.map((timeZone) => {
+            const place = getPlace(timeZone);
+            const time = viewDate
+              ? formatZonedTime(viewDate, timeZone)
+              : null;
+            const active = timeZone === selectedZone;
+
+            return (
+              <article
+                className={`world-clock${active ? " active" : ""}`}
+                key={timeZone}
+              >
+                <button
+                  className="world-clock-select"
+                  type="button"
+                  onClick={() => setSelectedZone(timeZone)}
+                  aria-label={`Show ${place.city}`}
+                >
+                  <span className="world-clock-city">{place.city}</span>
+                  <span className="world-clock-country">{place.country}</span>
+                  <span className="world-clock-time">
+                    <ClockDigits
+                      compact
+                      value={time?.time ?? "--:--:--"}
+                      period={time?.period ?? ""}
+                    />
+                  </span>
+                  <span className="world-clock-footer">
+                    <span>{time?.offset}</span>
+                    <span
+                      className={
+                        time?.isWorkingHour ? "awake-tag" : "quiet-tag"
+                      }
+                    >
+                      {time?.isWorkingHour ? "Working hours" : "Off hours"}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  className="remove-clock"
+                  type="button"
+                  onClick={() =>
+                    setClockZones((zones) =>
+                      zones.filter((zone) => zone !== timeZone),
+                    )
+                  }
+                  aria-label={`Remove ${place.city}`}
+                >
+                  <Icon name="close" />
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="bridge-section" id="bridge">
+        <div className="bridge-copy">
+          <p className="section-kicker">The time bridge</p>
+          <h2>What if we met later?</h2>
+          <p>
+            Slide through the day and see every place move together. No date
+            math, no tab juggling.
+          </p>
+        </div>
+        <div className="bridge-control">
+          <div className="bridge-status">
+            <span>{shiftLabel}</span>
+            {shiftHours !== 0 && (
+              <button type="button" onClick={() => setShiftHours(0)}>
+                Reset to now
+              </button>
+            )}
+          </div>
+          <input
+            aria-label="Shift viewed time"
+            type="range"
+            min="-12"
+            max="12"
+            step="1"
+            value={shiftHours}
+            onChange={(event) => setShiftHours(Number(event.target.value))}
+          />
+          <div className="bridge-range">
+            <span>12 hours ago</span>
+            <span>12 hours ahead</span>
+          </div>
+          <div className="bridge-times">
+            {[selectedZone, ...clockZones]
+              .filter((zone, index, zones) => zones.indexOf(zone) === index)
+              .slice(0, 4)
+              .map((timeZone) => {
+                const place = getPlace(timeZone);
+                const time = viewDate
+                  ? formatZonedTime(viewDate, timeZone)
+                  : null;
+                return (
+                  <div key={timeZone}>
+                    <span>{place.city}</span>
+                    <strong>{time?.shortTime ?? "--:--"}</strong>
+                    <span>{time?.weekday.slice(0, 3)}</span>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      </section>
+
+      {searchOpen && (
+        <div
+          className="search-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSearchOpen(false);
+          }}
+        >
+          <div
+            className="search-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Find a city or timezone"
+          >
+            <div className="search-input-wrap">
+              <Icon name="search" />
+              <input
+                ref={searchRef}
+                type="search"
+                placeholder="Try Tokyo, UTC, or America/..."
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setSearchOpen(false);
+                  if (event.key === "Enter" && searchResults[0]) {
+                    addClock(searchResults[0]);
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <p className="search-label">
+              {query ? "Matching places" : "Popular places"}
+            </p>
+            <div className="search-results">
+              {searchResults.map((place) => (
+                <div className="search-result" key={place.timeZone}>
+                  <button type="button" onClick={() => selectPlace(place)}>
+                    <span>{place.city}</span>
+                    <small>
+                      {place.country} · {place.timeZone}
+                    </small>
+                  </button>
+                  <button
+                    className="result-add"
+                    type="button"
+                    onClick={() => addClock(place)}
+                    aria-label={`Add ${place.city} to your world board`}
+                  >
+                    {clockZones.includes(place.timeZone) ? (
+                      <Icon name="check" />
+                    ) : (
+                      <Icon name="plus" />
+                    )}
+                  </button>
+                </div>
+              ))}
+              {searchResults.length === 0 && (
+                <p className="empty-search">
+                  No place found. Try a country, city, or IANA region.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import "@/styles/loader.css";
-import "@/styles/splash.css";
-import "animate.css";
+import "@/styles/experience.css";
 
 export const metadata: Metadata = {
   title: "TimeWhere | Time, beautifully understood",
