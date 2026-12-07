@@ -272,6 +272,45 @@ export default function TimeWhereApp() {
     return candidates.slice(0, 8);
   }, [allPlaces, query]);
 
+  const rhythmZones = useMemo(
+    () =>
+      [selectedZone, ...clockZones]
+        .filter((zone, index, zones) => zones.indexOf(zone) === index)
+        .slice(0, 5),
+    [clockZones, selectedZone],
+  );
+  const rhythmSlots = useMemo(() => {
+    if (!now) return [];
+
+    return Array.from({ length: 25 }, (_, index) => {
+      const shift = index - 12;
+      const date = new Date(now.getTime() + shift * 60 * 60 * 1000);
+      const places = rhythmZones.map((timeZone) => ({
+        timeZone,
+        time: formatZonedTime(date, timeZone, hour12),
+      }));
+
+      return {
+        shift,
+        places,
+        score: places.filter(({ time }) => time.isWorkingHour).length,
+      };
+    });
+  }, [hour12, now, rhythmZones]);
+  const bestSlot = rhythmSlots.reduce<(typeof rhythmSlots)[number] | null>(
+    (best, slot) => {
+      if (!best || slot.score > best.score) return slot;
+      if (
+        slot.score === best.score &&
+        Math.abs(slot.shift) < Math.abs(best.shift)
+      ) {
+        return slot;
+      }
+      return best;
+    },
+    null,
+  );
+
   const selectPlace = useCallback((place: Place) => {
     setSelectedZone(place.timeZone);
     setQuery("");
@@ -330,6 +369,7 @@ export default function TimeWhereApp() {
         </a>
         <nav aria-label="Primary navigation">
           <a href="#world">World clocks</a>
+          <a href="#radar">Overlap radar</a>
           <a href="#bridge">Time bridge</a>
           <a href="#field-notes">Field notes</a>
         </nav>
@@ -504,6 +544,87 @@ export default function TimeWhereApp() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      <section className="radar-section" id="radar">
+        <div className="radar-heading">
+          <div>
+            <p className="section-kicker">24-hour overlap radar</p>
+            <h2>Find the room in the day.</h2>
+          </div>
+          <div className="radar-best">
+            <span>Strongest shared window</span>
+            <strong>
+              {bestSlot
+                ? `${bestSlot.score} of ${rhythmZones.length} in working hours`
+                : "Scanning the day"}
+            </strong>
+            {bestSlot && (
+              <button type="button" onClick={() => setShiftHours(bestSlot.shift)}>
+                Jump to {bestSlot.shift === 0 ? "now" : `${bestSlot.shift > 0 ? "+" : ""}${bestSlot.shift}h`}
+                <span aria-hidden="true"> ↗</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="radar-legend" aria-hidden="true">
+          <span><i className="focus" />Working hours</span>
+          <span><i className="awake" />Awake</span>
+          <span><i className="quiet" />Night</span>
+          <span className="radar-instruction">Select any hour to move the time bridge</span>
+        </div>
+
+        <div className="radar-scroll">
+          <div className="radar-matrix">
+            <div className="radar-axis-label">Place</div>
+            {rhythmSlots.map((slot) => (
+              <div className="radar-axis" key={`axis-${slot.shift}`}>
+                {slot.shift % 4 === 0
+                  ? slot.shift === 0
+                    ? "NOW"
+                    : `${slot.shift > 0 ? "+" : ""}${slot.shift}H`
+                  : ""}
+              </div>
+            ))}
+            {rhythmZones.map((timeZone) => {
+              const place = getPlace(timeZone);
+
+              return (
+                <div className="radar-row" key={timeZone}>
+                  <div className="radar-place">
+                    <strong>{place.city}</strong>
+                    <span>{place.timeZone}</span>
+                  </div>
+                  {rhythmSlots.map((slot) => {
+                    const zoned = slot.places.find(
+                      (entry) => entry.timeZone === timeZone,
+                    )?.time;
+                    if (!zoned) return null;
+                    const tone = zoned.isWorkingHour
+                      ? "focus"
+                      : zoned.hour >= 6 && zoned.hour < 22
+                        ? "awake"
+                        : "quiet";
+
+                    return (
+                      <button
+                        type="button"
+                        className={`${tone}${slot.shift === shiftHours ? " selected" : ""}${slot.shift === bestSlot?.shift ? " best" : ""}`}
+                        key={`${timeZone}-${slot.shift}`}
+                        onClick={() => setShiftHours(slot.shift)}
+                        aria-label={`${place.city}, ${zoned.weekday} ${zoned.shortTime}, ${tone} hours, shift ${slot.shift} hours`}
+                        title={`${place.city} · ${zoned.shortTime} · ${zoned.weekday}`}
+                      >
+                        <span>{zoned.shortTime}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 

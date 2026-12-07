@@ -10,6 +10,18 @@ export interface ZonedTime {
   isWorkingHour: boolean;
 }
 
+const formatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getFormatter(options: Intl.DateTimeFormatOptions) {
+  const cacheKey = JSON.stringify(options);
+  const cached = formatterCache.get(cacheKey);
+  if (cached) return cached;
+
+  const formatter = new Intl.DateTimeFormat("en-US", options);
+  formatterCache.set(cacheKey, formatter);
+  return formatter;
+}
+
 function getPart(
   parts: Intl.DateTimeFormatPart[],
   type: Intl.DateTimeFormatPartTypes,
@@ -22,8 +34,7 @@ export function formatZonedTime(
   timeZone: string,
   hour12 = false,
 ): ZonedTime {
-  const locale = "en-US";
-  const clockParts = new Intl.DateTimeFormat(locale, {
+  const clockParts = getFormatter({
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
@@ -31,13 +42,13 @@ export function formatZonedTime(
     hour12,
     hourCycle: hour12 ? undefined : "h23",
   }).formatToParts(date);
-  const dateParts = new Intl.DateTimeFormat(locale, {
+  const dateParts = getFormatter({
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(date);
-  const calendarParts = new Intl.DateTimeFormat(locale, {
+  const calendarParts = getFormatter({
     timeZone,
     weekday: "long",
     year: "numeric",
@@ -45,7 +56,7 @@ export function formatZonedTime(
     day: "numeric",
   }).formatToParts(date);
   const hour = Number(
-    new Intl.DateTimeFormat(locale, {
+    getFormatter({
       timeZone,
       hour: "numeric",
       hourCycle: "h23",
@@ -53,7 +64,7 @@ export function formatZonedTime(
   );
   const offset =
     getPart(
-      new Intl.DateTimeFormat(locale, {
+      getFormatter({
         timeZone,
         timeZoneName: "longOffset",
       }).formatToParts(date),

@@ -463,6 +463,208 @@
   background: rgba(16, 32, 39, 0.08);
 }
 
+.radar-section {
+  padding: 6.5rem 0;
+  border-top: 1px solid rgba(16, 32, 39, 0.18);
+}
+
+.radar-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+}
+
+.radar-heading h2 {
+  margin: 0;
+  font-family: "Stoke", Georgia, serif;
+  font-size: clamp(2.2rem, 4vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.radar-best {
+  display: grid;
+  min-width: 17rem;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.radar-best > span {
+  color: rgba(16, 32, 39, 0.5);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.radar-best strong {
+  font-family: "Stoke", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.radar-best button {
+  margin-top: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a3442d;
+  font: inherit;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.radar-legend {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 2.75rem;
+  color: rgba(16, 32, 39, 0.58);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+}
+
+.radar-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.radar-legend i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 0.15rem;
+}
+
+.radar-legend i.focus,
+.radar-matrix button.focus {
+  background: #dd6b49;
+}
+
+.radar-legend i.awake,
+.radar-matrix button.awake {
+  background: rgba(30, 91, 101, 0.38);
+}
+
+.radar-legend i.quiet,
+.radar-matrix button.quiet {
+  background: rgba(16, 32, 39, 0.12);
+}
+
+.radar-instruction {
+  margin-left: auto;
+}
+
+.radar-scroll {
+  width: 100%;
+  margin-top: 0.8rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: rgba(16, 32, 39, 0.28) transparent;
+  scrollbar-width: thin;
+}
+
+.radar-matrix {
+  display: grid;
+  grid-template-columns: 10.5rem repeat(25, minmax(2rem, 1fr));
+  min-width: 67rem;
+  align-items: center;
+  gap: 0.2rem;
+  padding-bottom: 0.8rem;
+}
+
+.radar-axis-label,
+.radar-axis {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  color: rgba(16, 32, 39, 0.45);
+  font-size: 0.48rem;
+  letter-spacing: 0.08em;
+}
+
+.radar-axis {
+  justify-content: center;
+}
+
+.radar-row {
+  display: contents;
+}
+
+.radar-place {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.4rem 0.8rem 0.4rem 0;
+}
+
+.radar-place strong {
+  overflow: hidden;
+  font-family: "Stoke", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radar-place span {
+  overflow: hidden;
+  color: rgba(16, 32, 39, 0.44);
+  font-size: 0.48rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radar-matrix button {
+  position: relative;
+  height: 2.25rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.15rem;
+  cursor: crosshair;
+  opacity: 0.82;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.radar-matrix button:hover,
+.radar-matrix button:focus-visible {
+  z-index: 1;
+  opacity: 1;
+  transform: scaleY(1.18);
+}
+
+.radar-matrix button.selected {
+  box-shadow: 0 0 0 2px #f3eadc, 0 0 0 4px #102027;
+  opacity: 1;
+}
+
+.radar-matrix button.best::before {
+  position: absolute;
+  top: 0.3rem;
+  left: 50%;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: #f9ead7;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.radar-matrix button span {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .remove-clock {
   position: absolute;
   top: 1rem;
@@ -956,6 +1158,7 @@ html[data-phase="night"] .site-footer > a:last-child:hover {
 
 html[data-phase="night"] .site-header,
 html[data-phase="night"] .world-section,
+html[data-phase="night"] .radar-section,
 html[data-phase="night"] .bridge-section,
 html[data-phase="night"] .feedback-section,
 html[data-phase="night"] .site-footer,
@@ -977,6 +1180,11 @@ html[data-phase="night"] .bridge-copy p:last-child,
 html[data-phase="night"] .bridge-range,
 html[data-phase="night"] .bridge-times span,
 html[data-phase="night"] .feedback-heading > p,
+html[data-phase="night"] .radar-best > span,
+html[data-phase="night"] .radar-legend,
+html[data-phase="night"] .radar-axis-label,
+html[data-phase="night"] .radar-axis,
+html[data-phase="night"] .radar-place span,
 html[data-phase="night"] .field-note-grid figcaption span,
 html[data-phase="night"] .site-footer,
 html[data-phase="night"] .site-footer > a:last-child {
@@ -1023,6 +1231,10 @@ html[data-phase="night"] .quiet-tag {
   background: rgba(255, 255, 255, 0.08);
 }
 
+html[data-phase="night"] .radar-best button {
+  color: #ee9a76;
+}
+
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1051,6 +1263,15 @@ html[data-phase="night"] .quiet-tag {
 
   .feedback-form {
     grid-template-columns: 1fr;
+  }
+
+  .radar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .radar-best {
+    justify-items: start;
   }
 }
 
@@ -1124,6 +1345,15 @@ html[data-phase="night"] .quiet-tag {
   .feedback-submit {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .radar-legend {
+    flex-wrap: wrap;
+  }
+
+  .radar-instruction {
+    width: 100%;
+    margin-left: 0;
   }
 
   .day-visual {
