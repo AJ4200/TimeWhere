@@ -19,7 +19,9 @@ const TimeZone: React.FC<TimeZoneProps> = ({}) => {
     "Africa/Johannesburg",
   );
   const [isOpen, setIsOpen] = useState(false);
-  const footer = document.getElementById("footr");
+  const footer = typeof document === "undefined"
+    ? null
+    : document.getElementById("footr");
 
   useEffect(() => {
     const fetchTimeZones = async () => {
