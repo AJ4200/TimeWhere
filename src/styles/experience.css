@@ -71,7 +71,8 @@
 }
 
 .format-toggle,
-.share-button {
+.share-button,
+.capture-button {
   display: grid;
   min-width: 2rem;
   min-height: 2rem;
@@ -92,15 +93,22 @@
   width: 2.7rem;
 }
 
-.share-button .icon {
+.share-button .icon,
+.capture-button .icon {
   width: 0.9rem;
   height: 0.9rem;
 }
 
 .format-toggle:hover,
-.share-button:hover {
+.share-button:hover,
+.capture-button:hover {
   border-color: rgba(16, 32, 39, 0.36);
   background: rgba(255, 255, 255, 0.3);
+}
+
+.capture-button:disabled {
+  cursor: wait;
+  opacity: 0.45;
 }
 
 .live-status span {
@@ -1195,6 +1203,7 @@ html[data-phase="night"] .search-trigger,
 html[data-phase="night"] .add-clock-button,
 html[data-phase="night"] .format-toggle,
 html[data-phase="night"] .share-button,
+html[data-phase="night"] .capture-button,
 html[data-phase="night"] .world-clock {
   border-color: rgba(243, 234, 220, 0.26);
   background: rgba(255, 255, 255, 0.05);

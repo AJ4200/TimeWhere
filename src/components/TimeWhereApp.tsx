@@ -22,6 +22,7 @@ type IconName =
   | "check"
   | "close"
   | "clock"
+  | "download"
   | "minus"
   | "plus"
   | "search"
@@ -37,6 +38,12 @@ function Icon({ name }: { name: IconName }) {
       <>
         <circle cx="12" cy="12" r="8.5" />
         <path d="M12 7v5l3 2" />
+      </>
+    ),
+    download: (
+      <>
+        <path d="M12 4v11M8 11l4 4 4-4" />
+        <path d="M5 19h14" />
       </>
     ),
     minus: <path d="M5 12h14" />,
@@ -360,6 +367,155 @@ export default function TimeWhereApp() {
     }
   };
 
+  const captureMoment = async () => {
+    if (!viewDate || !selectedTime) {
+      setNotice("The moment is still syncing.");
+      return;
+    }
+
+    try {
+      await document.fonts.ready;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 675;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas is unavailable.");
+
+      const palettes = {
+        day: ["#f5d5b7", "#8fb3bb", "#24333b", "#102027"],
+        dusk: ["#df9d7f", "#8d8fac", "#3a435b", "#13252d"],
+        night: ["#273e50", "#152b38", "#07151d", "#f3eadc"],
+      };
+      const [skyOne, skyTwo, skyThree, ink] = palettes[dayPhase];
+      const gradient = context.createLinearGradient(0, 0, 1200, 675);
+      gradient.addColorStop(0, skyOne);
+      gradient.addColorStop(0.5, skyTwo);
+      gradient.addColorStop(1, skyThree);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 1200, 675);
+
+      context.globalAlpha = dayPhase === "night" ? 0.42 : 0.2;
+      context.fillStyle = "#ffffff";
+      for (let index = 0; index < 34; index += 1) {
+        const x = (index * 193 + 47) % 1140;
+        const y = (index * 89 + 31) % 610;
+        context.beginPath();
+        context.arc(x, y, index % 4 === 0 ? 1.8 : 1, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+
+      context.strokeStyle =
+        dayPhase === "night" ? "rgba(243,234,220,.22)" : "rgba(16,32,39,.22)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(930, 205, 145, 0, Math.PI * 2);
+      context.stroke();
+      context.beginPath();
+      context.arc(930, 205, 112, 0, Math.PI * 2);
+      context.setLineDash([7, 9]);
+      context.stroke();
+      context.setLineDash([]);
+      context.fillStyle = dayPhase === "night" ? "#e9e1cc" : "#ed754c";
+      context.shadowColor = context.fillStyle;
+      context.shadowBlur = 38;
+      const angle = (selectedTime.hour / 24) * Math.PI * 2 - Math.PI / 2;
+      context.beginPath();
+      context.arc(
+        930 + Math.cos(angle) * 145,
+        205 + Math.sin(angle) * 145,
+        18,
+        0,
+        Math.PI * 2,
+      );
+      context.fill();
+      context.shadowBlur = 0;
+
+      context.fillStyle = ink;
+      context.font = "700 28px Arvo, serif";
+      context.fillText("TIMEWHERE", 72, 72);
+      context.fillStyle = "#ed754c";
+      context.beginPath();
+      context.arc(247, 62, 5, 0, Math.PI * 2);
+      context.fill();
+
+      context.fillStyle = ink;
+      context.font = "500 28px Arvo, serif";
+      context.fillText(
+        `${selectedPlace.city.toUpperCase()}  ·  ${selectedPlace.country.toUpperCase()}`,
+        72,
+        168,
+      );
+      context.font = "400 112px Stoke, Georgia, serif";
+      context.fillText(
+        `${selectedTime.shortTime}${selectedTime.period ? ` ${selectedTime.period}` : ""}`,
+        64,
+        290,
+      );
+      context.font = "400 24px Arvo, serif";
+      context.globalAlpha = 0.72;
+      context.fillText(
+        `${selectedTime.weekday}, ${selectedTime.date}  ·  ${selectedTime.offset}`,
+        72,
+        338,
+      );
+      context.globalAlpha = 1;
+
+      const cardZones = [selectedZone, ...clockZones]
+        .filter((zone, index, zones) => zones.indexOf(zone) === index)
+        .slice(0, 4);
+      cardZones.forEach((timeZone, index) => {
+        const place = getPlace(timeZone);
+        const time = formatZonedTime(viewDate, timeZone, hour12);
+        const x = 72 + index * 270;
+        context.fillStyle =
+          dayPhase === "night" ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.18)";
+        context.beginPath();
+        context.roundRect(x, 448, 244, 126, 8);
+        context.fill();
+        context.fillStyle = ink;
+        context.font = "400 19px Stoke, Georgia, serif";
+        context.fillText(place.city, x + 20, 483);
+        context.font = "400 38px Stoke, Georgia, serif";
+        context.fillText(time.shortTime, x + 20, 535);
+        context.globalAlpha = 0.62;
+        context.font = "400 14px Arvo, serif";
+        context.fillText(time.offset, x + 20, 560);
+        context.globalAlpha = 1;
+      });
+
+      context.fillStyle = ink;
+      context.globalAlpha = 0.58;
+      context.font = "400 15px Arvo, serif";
+      context.fillText("One moment. Many places.", 72, 630);
+      context.textAlign = "right";
+      context.fillText(
+        shiftHours === 0 ? "HAPPENING NOW" : `${shiftHours > 0 ? "+" : ""}${shiftHours} HOURS FROM NOW`,
+        1128,
+        630,
+      );
+
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => {
+          if (result) resolve(result);
+          else reject(new Error("The moment card could not be rendered."));
+        }, "image/png");
+      });
+      const downloadUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = downloadUrl;
+      anchor.download = `timewhere-${selectedPlace.city
+        .toLocaleLowerCase()
+        .replaceAll(/[^a-z0-9]+/g, "-")}.png`;
+      anchor.click();
+      URL.revokeObjectURL(downloadUrl);
+      setNotice("Moment card saved as an image.");
+    } catch (error) {
+      console.error("TimeWhere could not create a moment card.", error);
+      setNotice("This browser could not create the image.");
+    }
+  };
+
   return (
     <main className="timewhere-shell">
       <header className="site-header">
@@ -389,6 +545,16 @@ export default function TimeWhereApp() {
             aria-label="Share this timezone"
           >
             <Icon name="share" />
+          </button>
+          <button
+            className="capture-button"
+            type="button"
+            onClick={captureMoment}
+            disabled={!selectedTime}
+            aria-label="Download this moment as an image"
+            title="Download moment card"
+          >
+            <Icon name="download" />
           </button>
           <div className="live-status">
             <span />
