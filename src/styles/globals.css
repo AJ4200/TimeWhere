@@ -1,7 +1,3 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @font-face {
   font-family: "Stoke";
   src: url("/fonts/Stoke-Regular.ttf") format("truetype");
@@ -100,12 +96,4 @@ body::-webkit-scrollbar {
   to {
     transform: translate3d(2rem, -1rem, 0);
   }
-}
-@media (max-width:735px) {
-  .time{
-    font-size: 6rem;
-  }
-.zonename{
-  font-size: large;
-}
 }
