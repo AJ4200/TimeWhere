@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Spectral+SC&display=swap");
-
 .wrapper {
-    font-family: "Spectral SC", sans-serif;
+    font-family: "Stoke", Georgia, serif;
     background-color: var(--background);
     position: fixed;
     top: 50%;

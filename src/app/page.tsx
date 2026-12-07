@@ -13,7 +13,7 @@ export default function Home() {
   useEffect(() => {
     const timeout = setTimeout(() => {
       setSplash(false);
-    }, 13000);
+    }, 900);
 
     return () => clearTimeout(timeout);
   }, []);

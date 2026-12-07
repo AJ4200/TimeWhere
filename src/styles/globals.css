@@ -2,7 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Monoton&display=swap');
+@font-face {
+  font-family: "Stoke";
+  src: url("/fonts/Stoke-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Arvo";
+  src: url("/fonts/Arvo-Regular.ttf") format("truetype");
+  font-display: swap;
+}
 
 :root {
   --foreground-rgb: 0, 0, 0;
@@ -19,19 +29,28 @@
 }
 
 body {
-  background-image: url("https://static.pexels.com/photos/414171/pexels-photo-414171.jpeg");
-  background-size: repeat;
-  -webkit-animation: slidein 50s;
-  animation: slidein 50s;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(236, 166, 93, 0.72), transparent 22rem),
+    radial-gradient(circle at 80% 12%, rgba(97, 145, 173, 0.56), transparent 26rem),
+    linear-gradient(145deg, #f5d5b7 0%, #8fb3bb 38%, #24333b 100%);
+  background-attachment: fixed;
+  color: #102027;
+  font-family: "Arvo", Georgia, serif;
+}
 
-  -webkit-animation-fill-mode: forwards;
-  animation-fill-mode: forwards;
-
-  -webkit-animation-iteration-count: infinite;
-  animation-iteration-count: infinite;
-
-  -webkit-animation-direction: alternate;
-  animation-direction: alternate;
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  opacity: 0.24;
+  background-image:
+    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 42%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 44% 80%, #fff 0 1px, transparent 1.5px);
+  background-size: 8rem 8rem, 11rem 11rem, 13rem 13rem;
+  animation: drift 35s linear infinite alternate;
 }
 
 body::-webkit-scrollbar {
@@ -40,25 +59,25 @@ body::-webkit-scrollbar {
 .remove-scrollwheel::-webkit-scrollbar {
   display: none;
 }
-@-webkit-keyframes slidein {
-  from {
-    background-position: top;
-    background-size: 3000px;
-  }
-  to {
-    background-position: -100px 0px;
-    background-size: 2750px;
-  }
+.clock-panel {
+  background: rgba(247, 239, 226, 0.58);
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 2rem 6rem rgba(21, 34, 37, 0.24);
 }
 
-@keyframes slidein {
-  from {
-    background-position: top;
-    background-size: 3000px;
-  }
+.clock-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes drift {
   to {
-    background-position: -100px 0px;
-    background-size: 2750px;
+    transform: translate3d(2rem, -1rem, 0);
   }
 }
 @media (max-width:735px) {

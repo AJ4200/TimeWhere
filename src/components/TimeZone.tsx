@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Time from "./Time";
 import classNames from "classnames";
 import { motion } from "framer-motion";
+import { getSupportedTimeZones } from "@/lib/time";
 
 const variants = {
   open: { opacity: 1, height: 500 },
@@ -19,24 +20,11 @@ const TimeZone: React.FC<TimeZoneProps> = ({}) => {
     "Africa/Johannesburg",
   );
   const [isOpen, setIsOpen] = useState(false);
-  const footer = typeof document === "undefined"
-    ? null
-    : document.getElementById("footr");
-
   useEffect(() => {
-    const fetchTimeZones = async () => {
-      try {
-        const response = await fetch("https://worldtimeapi.org/api/timezone");
-        const data = await response.json();
-        setTimeZones(data);
-        setFilteredTimeZones(data);
-      } catch (error) {
-        console.error("Error fetching time zones:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTimeZones();
+    const zones = getSupportedTimeZones();
+    setTimeZones(zones);
+    setFilteredTimeZones(zones);
+    setLoading(false);
   }, []);
 
   const handleFilter = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,14 +42,6 @@ const TimeZone: React.FC<TimeZoneProps> = ({}) => {
   const handlebuttonlist = () => {
     setIsOpen(!isOpen);
   };
-
-  useEffect(() => {
-    if (isOpen === true) {
-      footer?.classList.add("opacity-0");
-    } else {
-      footer?.classList.remove("opacity-0");
-    }
-  });
 
   return (
     <>
