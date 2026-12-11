@@ -11,6 +11,8 @@ tabs or doing timezone math.
 - Detects the user's local IANA timezone
 - Searches browser-supported IANA timezones plus friendly city aliases
 - Keeps up to six places on a personal world-clock board
+- Shows live, hourly, and seven-day weather forecasts for every saved place
+- Keeps Time Bridge shifts synchronized with the corresponding forecast hour
 - Scores a 24-hour overlap radar to find the strongest shared working window
 - Slides the shared moment up to twelve hours backward or forward
 - Exports the current moment as a branded 1200×675 PNG
@@ -20,14 +22,15 @@ tabs or doing timezone math.
 - Shares a direct link to any valid timezone
 - Changes its atmosphere between day, dusk, and night
 - Offers an installable web-app manifest and home-screen identity
+- Makes the sky, icons, and effects react to local weather conditions
 - Stores clearly labeled prototype feedback locally on the device
 
-## No time or image API required
+## Time, image, and weather data
 
 Time calculations use the browser's `Intl.DateTimeFormat` implementation and
 its supported IANA timezone rules. The animated sky is rendered entirely with
-CSS and local fonts. This keeps the core experience independent of third-party
-runtime services.
+CSS and local fonts. Weather uses Open-Meteo without an API key; common place
+coordinates are bundled locally and less common timezones are geocoded on demand.
 
 ## Stack
 
@@ -58,9 +61,10 @@ npm run typecheck
 
 ## Data and privacy
 
-The app has no backend and sends no clock data to a server. Preferences and
-prototype field notes use browser local storage under `timewhere:*` keys.
-Sharing creates a URL containing only the selected IANA timezone.
+The app has no application backend. Clock preferences and prototype field notes
+use browser local storage under `timewhere:*` keys. Weather requests send a
+place name or coordinates to Open-Meteo without an account or app-provided
+identifier. Sharing creates a URL containing only the selected IANA timezone.
 
 The field-note quotes in the interface are intentionally marked as simulated
 prototype feedback rather than real customer testimonials.

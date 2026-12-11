@@ -104,7 +104,6 @@ interface WeatherResponse {
   };
 }
 
-const CACHE_DURATION = 15 * 60 * 1000;
 const weatherCache = new Map<string, Promise<WeatherForecast>>();
 const coordinatesCache = new Map<string, Promise<{ latitude: number; longitude: number }>>();
 
@@ -211,7 +210,12 @@ async function resolveCoordinates(place: Place) {
   return request;
 }
 
-export async function fetchWeather(place: Place, signal?: AbortSignal) {
+export async function fetchWeather(
+  place: Place,
+  signal?: AbortSignal,
+  forceRefresh = false,
+) {
+  if (forceRefresh) weatherCache.delete(place.timeZone);
   const current = weatherCache.get(place.timeZone);
   if (current) return current;
 
@@ -259,7 +263,7 @@ export async function fetchWeather(place: Place, signal?: AbortSignal) {
       const daily = data.daily.time.map((date, index): WeatherDay => {
         const weatherCode = data.daily.weather_code[index];
         return {
-          date,
+          date: date * 1000,
           weatherCode,
           kind: weatherCodeToKind(weatherCode),
           high: data.daily.temperature_2m_max[index],
@@ -267,8 +271,8 @@ export async function fetchWeather(place: Place, signal?: AbortSignal) {
           precipitationProbability:
             data.daily.precipitation_probability_max[index],
           precipitation: data.daily.precipitation_sum[index],
-          sunrise: data.daily.sunrise[index],
-          sunset: data.daily.sunset[index],
+          sunrise: data.daily.sunrise[index] * 1000,
+          sunset: data.daily.sunset[index] * 1000,
           uvIndex: data.daily.uv_index_max[index],
           windSpeed: data.daily.wind_speed_10m_max[index],
         };
@@ -299,7 +303,6 @@ export async function fetchWeather(place: Place, signal?: AbortSignal) {
         hourly,
         daily,
       };
-      window.setTimeout(() => weatherCache.delete(place.timeZone), CACHE_DURATION);
       return result;
     })
     .catch((error) => {
@@ -336,15 +339,4 @@ export function hourlyFrom(
     Math.max(0, closestIndex < 0 ? hourly.length - count : closestIndex),
     Math.max(count, closestIndex < 0 ? hourly.length : closestIndex + count),
   );
-}
-
-export function weatherIconCode(kind: WeatherKind, isDay = true) {
-  if (kind === "clear") return isDay ? "sun" : "moon";
-  if (kind === "partly-cloudy") return isDay ? "sun-cloud" : "moon-cloud";
-  if (kind === "cloudy") return "cloud";
-  if (kind === "fog") return "fog";
-  if (kind === "drizzle" || kind === "rain") return "rain";
-  if (kind === "snow") return "snow";
-  if (kind === "storm") return "storm";
-  return "cloud";
 }

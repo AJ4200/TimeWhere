@@ -84,6 +84,45 @@ body::before {
   animation: drift 35s linear infinite alternate;
 }
 
+body::after {
+  position: fixed;
+  inset: -12%;
+  z-index: 0;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-weather="rain"] body::after,
+html[data-weather="drizzle"] body::after,
+html[data-weather="storm"] body::after {
+  opacity: 0.15;
+  background-image: repeating-linear-gradient(
+    112deg,
+    transparent 0 22px,
+    rgba(220, 237, 239, 0.82) 23px 24px,
+    transparent 25px 45px
+  );
+  animation: weather-rain-shift 750ms linear infinite;
+}
+
+html[data-weather="storm"] body::after {
+  opacity: 0.23;
+  animation:
+    weather-rain-shift 600ms linear infinite,
+    weather-lightning 7s steps(1) infinite;
+}
+
+html[data-weather="snow"] body::after {
+  opacity: 0.32;
+  background-image:
+    radial-gradient(circle at 20% 30%, #fff 0 2px, transparent 2.5px),
+    radial-gradient(circle at 68% 48%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 44% 78%, #fff 0 2px, transparent 2.5px);
+  background-size: 7rem 7rem, 9rem 9rem, 11rem 11rem;
+  animation: weather-snow-drift 13s linear infinite;
+}
+
 ::selection {
   background: rgba(217, 92, 58, 0.38);
 }
@@ -118,5 +157,30 @@ body::-webkit-scrollbar {
 @keyframes drift {
   to {
     transform: translate3d(2rem, -1rem, 0);
+  }
+}
+
+@keyframes weather-rain-shift {
+  to {
+    transform: translate3d(-2.2rem, 2.2rem, 0);
+  }
+}
+
+@keyframes weather-snow-drift {
+  to {
+    transform: translate3d(1.2rem, 2.5rem, 0);
+  }
+}
+
+@keyframes weather-lightning {
+  0%,
+  88%,
+  92%,
+  100% {
+    background-color: transparent;
+  }
+  89%,
+  91% {
+    background-color: rgba(236, 243, 248, 0.55);
   }
 }

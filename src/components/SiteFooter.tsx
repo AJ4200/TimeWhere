@@ -40,7 +40,11 @@ const policies: Record<
       },
       {
         title: "Information stored on your device",
-        body: "Your selected timezone, 12/24-hour choice, clock board, dismissed cookie notice, and optional prototype field notes stay in browser local storage under timewhere:* keys.",
+        body: "Your selected timezone, time/temperature formats, clock board, dismissed cookie notice, and optional prototype field notes stay in browser local storage under timewhere:* keys.",
+      },
+      {
+        title: "Weather requests",
+        body: "When weather is available, TimeWhere requests conditions and forecasts for the selected city from Open-Meteo. Those requests contain place coordinates or the place name, not an account, email, or app-provided tracking identifier. Open-Meteo receives standard network information required to deliver the response.",
       },
       {
         title: "Shared links and exports",

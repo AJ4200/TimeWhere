@@ -18,6 +18,17 @@ import { formatZonedTime, getSupportedTimeZones } from "@/lib/time";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import SiteFooter from "@/components/SiteFooter";
 import LaunchSplash from "@/components/LaunchSplash";
+import WeatherForecast from "@/components/WeatherForecast";
+import WeatherIcon from "@/components/WeatherIcon";
+import {
+  fetchWeather,
+  findWeatherPointAt,
+  formatTemperature,
+  formatWind,
+  weatherDescription,
+  type WeatherForecast as PlaceForecast,
+  type WeatherUnit,
+} from "@/lib/weather";
 
 type IconName =
   | "arrow"
@@ -134,6 +145,17 @@ export default function TimeWhereApp() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [shiftHours, setShiftHours] = useState(0);
   const [hour12, setHour12] = useState(false);
+  const [weatherUnit, setWeatherUnit] = useState<WeatherUnit>("celsius");
+  const [weatherByZone, setWeatherByZone] = useState<
+    Record<string, PlaceForecast>
+  >({});
+  const [weatherLoading, setWeatherLoading] = useState<
+    Record<string, boolean>
+  >({});
+  const [weatherErrors, setWeatherErrors] = useState<
+    Record<string, string>
+  >({});
+  const [weatherRevision, setWeatherRevision] = useState(0);
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [notice, setNotice] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -155,6 +177,7 @@ export default function TimeWhereApp() {
           selectedZone?: string;
           clockZones?: string[];
           hour12?: boolean;
+          weatherUnit?: WeatherUnit;
         };
         if (
           preferences.selectedZone &&
@@ -176,6 +199,12 @@ export default function TimeWhereApp() {
         }
         if (typeof preferences.hour12 === "boolean") {
           setHour12(preferences.hour12);
+        }
+        if (
+          preferences.weatherUnit === "celsius" ||
+          preferences.weatherUnit === "fahrenheit"
+        ) {
+          setWeatherUnit(preferences.weatherUnit);
         }
       }
     } catch (error) {
@@ -214,12 +243,12 @@ export default function TimeWhereApp() {
     try {
       window.localStorage.setItem(
         "timewhere:preferences",
-        JSON.stringify({ selectedZone, clockZones, hour12 }),
+        JSON.stringify({ selectedZone, clockZones, hour12, weatherUnit }),
       );
     } catch (error) {
       console.warn("TimeWhere could not save preferences.", error);
     }
-  }, [clockZones, hour12, preferencesReady, selectedZone]);
+  }, [clockZones, hour12, preferencesReady, selectedZone, weatherUnit]);
 
   useEffect(() => {
     setPreferencesReady(true);
@@ -293,6 +322,67 @@ export default function TimeWhereApp() {
   const selectedTime = viewDate
     ? formatZonedTime(viewDate, selectedZone, hour12)
     : null;
+  const watchedWeatherZones = useMemo(
+    () =>
+      [selectedZone, ...clockZones]
+        .filter((zone, index, zones) => zones.indexOf(zone) === index)
+        .slice(0, 7),
+    [clockZones, selectedZone],
+  );
+  const watchedWeatherKey = watchedWeatherZones.join("|");
+
+  useEffect(() => {
+    let active = true;
+    for (const timeZone of watchedWeatherZones) {
+      const place = getPlace(timeZone);
+      setWeatherLoading((current) => ({ ...current, [timeZone]: true }));
+      setWeatherErrors((current) => {
+        const next = { ...current };
+        delete next[timeZone];
+        return next;
+      });
+      fetchWeather(place, undefined, weatherRevision > 0)
+        .then((forecast) => {
+          if (!active) return;
+          setWeatherByZone((current) => ({
+            ...current,
+            [timeZone]: forecast,
+          }));
+          setWeatherLoading((current) => ({
+            ...current,
+            [timeZone]: false,
+          }));
+        })
+        .catch((error: unknown) => {
+          if (!active) return;
+          const message =
+            error instanceof Error ? error.message : "Forecast unavailable.";
+          setWeatherErrors((current) => ({ ...current, [timeZone]: message }));
+          setWeatherLoading((current) => ({
+            ...current,
+            [timeZone]: false,
+          }));
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [watchedWeatherKey, weatherRevision]);
+
+  useEffect(() => {
+    const interval = window.setInterval(
+      () => setWeatherRevision((revision) => revision + 1),
+      15 * 60 * 1000,
+    );
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const selectedForecast = weatherByZone[selectedZone];
+  const selectedWeather =
+    selectedForecast && viewDate
+      ? findWeatherPointAt(selectedForecast.hourly, viewDate.getTime()) ??
+        selectedForecast.current
+      : undefined;
   const dayPhase = selectedTime
     ? selectedTime.hour < 5 || selectedTime.hour >= 21
       ? "night"
@@ -300,13 +390,16 @@ export default function TimeWhereApp() {
         ? "dusk"
         : "day"
     : "day";
+  const atmosphereWeather = selectedWeather?.kind ?? "unknown";
 
   useEffect(() => {
     document.documentElement.dataset.phase = dayPhase;
+    document.documentElement.dataset.weather = atmosphereWeather;
     return () => {
       delete document.documentElement.dataset.phase;
+      delete document.documentElement.dataset.weather;
     };
-  }, [dayPhase]);
+  }, [atmosphereWeather, dayPhase]);
 
   const searchResults = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -508,6 +601,15 @@ export default function TimeWhereApp() {
         338,
       );
       context.globalAlpha = 1;
+      if (selectedWeather) {
+        context.fillStyle = ink;
+        context.font = "400 20px Arvo, serif";
+        context.fillText(
+          `${formatTemperature(selectedWeather.temperature, weatherUnit)}  ·  ${weatherDescription(selectedWeather.weatherCode)}  ·  ${formatWind(selectedWeather.windSpeed, weatherUnit)} wind`,
+          72,
+          380,
+        );
+      }
 
       const cardZones = [selectedZone, ...clockZones]
         .filter((zone, index, zones) => zones.indexOf(zone) === index)
@@ -581,6 +683,7 @@ export default function TimeWhereApp() {
         </a>
         <nav aria-label="Primary navigation">
           <a href="#world">World clocks</a>
+          <a href="#weather">Weather</a>
           <a href="#radar">Overlap radar</a>
           <a href="#bridge">Time bridge</a>
           <a href="#field-notes">Field notes</a>
@@ -664,9 +767,39 @@ export default function TimeWhereApp() {
             <span>{selectedTime?.offset}</span>
             <span>Day {selectedTime?.dayOfYear ?? "---"}</span>
           </div>
+          <div className="hero-weather" aria-live="polite">
+            {selectedWeather ? (
+              <>
+                <WeatherIcon
+                  kind={selectedWeather.kind}
+                  isDay={selectedTime?.hour !== undefined && selectedTime.hour >= 6 && selectedTime.hour < 19}
+                />
+                <strong>
+                  {formatTemperature(selectedWeather.temperature, weatherUnit)}
+                </strong>
+                <span>{weatherDescription(selectedWeather.weatherCode)}</span>
+                <span>{formatWind(selectedWeather.windSpeed, weatherUnit)} wind</span>
+              </>
+            ) : weatherLoading[selectedZone] ? (
+              <span>Reading the sky in {selectedPlace.city}…</span>
+            ) : weatherErrors[selectedZone] ? (
+              <span>Forecast unavailable · the clock remains live</span>
+            ) : null}
+          </div>
         </div>
 
-        <div className="day-visual" aria-hidden="true">
+        <div
+          className={`day-visual weather-${atmosphereWeather}`}
+          aria-hidden="true"
+        >
+          <div className="weather-atmosphere">
+            {selectedWeather && (
+              <WeatherIcon
+                kind={selectedWeather.kind}
+                isDay={selectedTime?.hour !== undefined && selectedTime.hour >= 6 && selectedTime.hour < 19}
+              />
+            )}
+          </div>
           <div
             className="day-orbit"
             style={{ "--orbit-angle": `${dialAngle}deg` } as CSSProperties}
@@ -692,6 +825,15 @@ export default function TimeWhereApp() {
           </p>
         </div>
       </section>
+
+      <WeatherForecast
+        forecast={selectedForecast}
+        viewedAt={viewDate?.getTime() ?? 0}
+        unit={weatherUnit}
+        onUnitChange={setWeatherUnit}
+        loading={Boolean(weatherLoading[selectedZone])}
+        error={weatherErrors[selectedZone]}
+      />
 
       <section className="world-section" id="world">
         <div className="section-heading">
@@ -719,10 +861,16 @@ export default function TimeWhereApp() {
               ? formatZonedTime(viewDate, timeZone, hour12)
               : null;
             const active = timeZone === selectedZone;
+            const forecast = weatherByZone[timeZone];
+            const weather =
+              forecast && viewDate
+                ? findWeatherPointAt(forecast.hourly, viewDate.getTime()) ??
+                  forecast.current
+                : undefined;
 
             return (
               <article
-                className={`world-clock${active ? " active" : ""}`}
+                className={`world-clock weather-${weather?.kind ?? "unknown"}${active ? " active" : ""}`}
                 key={timeZone}
               >
                 <button
@@ -739,6 +887,26 @@ export default function TimeWhereApp() {
                       value={time?.time ?? "--:--:--"}
                       period={time?.period ?? ""}
                     />
+                  </span>
+                  <span className="world-clock-weather">
+                    {weather ? (
+                      <>
+                        <WeatherIcon
+                          kind={weather.kind}
+                          isDay={Boolean(time?.hour !== undefined && time.hour >= 6 && time.hour < 19)}
+                        />
+                        <strong>
+                          {formatTemperature(weather.temperature, weatherUnit)}
+                        </strong>
+                        <span>{weatherDescription(weather.weatherCode)}</span>
+                      </>
+                    ) : (
+                      <span>
+                        {weatherLoading[timeZone]
+                          ? "Reading the sky…"
+                          : "Weather unavailable"}
+                      </span>
+                    )}
                   </span>
                   <span className="world-clock-footer">
                     <span>{time?.offset}</span>
@@ -812,12 +980,30 @@ export default function TimeWhereApp() {
             ))}
             {rhythmZones.map((timeZone) => {
               const place = getPlace(timeZone);
+              const placeTime = viewDate
+                ? formatZonedTime(viewDate, timeZone)
+                : undefined;
+              const placeForecast = weatherByZone[timeZone];
+              const placeWeather =
+                placeForecast && viewDate
+                  ? findWeatherPointAt(
+                      placeForecast.hourly,
+                      viewDate.getTime(),
+                    ) ?? placeForecast.current
+                  : undefined;
 
               return (
                 <div className="radar-row" key={timeZone}>
                   <div className="radar-place">
                     <strong>{place.city}</strong>
-                    <span>{place.timeZone}</span>
+                    <span className="radar-place-weather">
+                      {placeWeather && (
+                        <WeatherIcon kind={placeWeather.kind} isDay={Boolean(placeTime && placeTime.hour >= 6 && placeTime.hour < 19)} />
+                      )}
+                      {placeWeather
+                        ? `${formatTemperature(placeWeather.temperature, weatherUnit)} · ${weatherDescription(placeWeather.weatherCode)}`
+                        : place.timeZone}
+                    </span>
                   </div>
                   {rhythmSlots.map((slot) => {
                     const zoned = slot.places.find(
@@ -893,6 +1079,14 @@ export default function TimeWhereApp() {
                 const time = viewDate
                   ? formatZonedTime(viewDate, timeZone, hour12)
                   : null;
+                const placeForecast = weatherByZone[timeZone];
+                const weather =
+                  placeForecast && viewDate
+                    ? findWeatherPointAt(
+                        placeForecast.hourly,
+                        viewDate.getTime(),
+                      ) ?? placeForecast.current
+                    : undefined;
                 return (
                   <div key={timeZone}>
                     <span>{place.city}</span>
@@ -902,6 +1096,15 @@ export default function TimeWhereApp() {
                         : "--:--"}
                     </strong>
                     <span>{time?.weekday.slice(0, 3)}</span>
+                    {weather && (
+                      <span className="bridge-weather">
+                        <WeatherIcon
+                          kind={weather.kind}
+                          isDay={Boolean(time?.hour !== undefined && time.hour >= 6 && time.hour < 19)}
+                        />
+                        {formatTemperature(weather.temperature, weatherUnit)}
+                      </span>
+                    )}
                   </div>
                 );
               })}
